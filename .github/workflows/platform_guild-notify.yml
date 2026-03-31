@@ -1,0 +1,22 @@
+name: Notify if opener is in the platform guild
+
+permissions: read-all
+on:
+  pull_request:
+    types: [opened, ready_for_review]
+jobs:
+  slackNotification:
+    name: Slack Notification
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.user.login != 'renovate[bot]' && github.event.pull_request.draft == false
+    steps:
+      - name: Send Slack notification
+        uses: slackapi/slack-github-action@91efab103c0de0a537f72a35f6b8cda0ee76bf0a # v2.1.1
+        with:
+          webhook: ${{ secrets.SLACK_SRE_GUILD_WEBHOOK }}
+          webhook-type: incoming-webhook
+          payload: |
+            {
+              "username": "Platform Guild PRs Bot",
+              "text": "*<${{ github.event.pull_request.html_url }}|${{ github.event.pull_request.title }}>*\nCreated by <${{ github.event.pull_request.user.html_url }}|${{ github.event.pull_request.user.login }}> on <${{ github.event.repository.html_url }}|${{ github.event.repository.name }}>"
+            }
